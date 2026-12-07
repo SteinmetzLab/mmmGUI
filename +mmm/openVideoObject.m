@@ -102,13 +102,12 @@ switch lower([rigName '_' videoID])
     % adaptor (FlyCapture2), one frame per CameraTrigger1 pulse from
     % Timeline. Rebuilt 2026-12-07 from pyRigbox configs/dragontail.toml,
     % which recorded the settings of the earlier, uncommitted dragontail
-    % edits: serials, shutter, gain, 70 Hz, video formats and ROIs.
+    % edits: serials, shutter, gain, 70 Hz and video formats. Each camera
+    % opens on the full sensor; the experimenter sets the ROI per session.
     case 'dragontail_eye'
         vidObj = openDragontailCamera('19140299', 'F7_Mono8_1280x1024_Mode0', 8);
-        vidObj.ROIPosition = [632 80 576 736];
     case 'dragontail_face'
         vidObj = openDragontailCamera('20426638', 'F7_Mono8_1280x1024_Mode0', 4);
-        vidObj.ROIPosition = [384 494 432 480];
     case 'dragontail_optopickoff'
         vidObj = openDragontailCamera('20426640', 'F7_Mono8_640x512_Mode1', 4.27);
     otherwise
