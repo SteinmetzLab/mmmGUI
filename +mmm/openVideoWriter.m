@@ -42,7 +42,15 @@ switch lower([rigName '_' mmmObj.videoID])
         mmmObj.vidObj.DiskLogger = vidWriter;
         mmmObj.writerType = 'VideoWriter';
         mmmObj.filePaths{end+1} = [localFileName '.mj2'];
-        
+
+    case {'dragontail_eye', 'dragontail_face', 'dragontail_optopickoff'}
+        % H.264 MP4 with VideoWriter's defaults, as dragontail's earlier
+        % mmmGUI wrote eye.mp4 and face.mp4 (2026-10-31 recordings).
+        vidWriter = VideoWriter(localFileName, 'MPEG-4');
+        mmmObj.vidObj.DiskLogger = vidWriter;
+        mmmObj.writerType = 'VideoWriter';
+        mmmObj.filePaths{end+1} = [localFileName '.mp4'];
+
     otherwise
         
         vidWriter = VideoWriter(localFileName, 'Motion JPEG 2000');

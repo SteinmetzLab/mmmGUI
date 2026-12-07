@@ -17,6 +17,9 @@ if strcmp(videoID, 'listAll')
         case 'zcamp3'
             vidObj =  {'body'};
             return
+        case 'dragontail'
+            vidObj = {'eye', 'face', 'optoPickoff'};
+            return
         otherwise
             vidObj =  {'none'};
             return
@@ -94,6 +97,20 @@ switch lower([rigName '_' videoID])
         vidObj.FramesAcquiredFcn = @(src, evt)mmm.grabFrames(src, evt, clock);
         vidObj.FramesAcquiredFcnCount = 100;
         vidObj.StopFcn = @(src, evt)mmm.saveEyeLog(src,evt);
+
+    % dragontail: three FLIR Chameleon3 CM3-U3-13Y3M on the pointgrey
+    % adaptor (FlyCapture2), one frame per CameraTrigger1 pulse from
+    % Timeline. Rebuilt 2026-12-07 from pyRigbox configs/dragontail.toml,
+    % which recorded the settings of the earlier, uncommitted dragontail
+    % edits: serials, shutter, gain, 70 Hz, video formats and ROIs.
+    case 'dragontail_eye'
+        vidObj = openDragontailCamera('19140299', 'F7_Mono8_1280x1024_Mode0', 8);
+        vidObj.ROIPosition = [632 80 576 736];
+    case 'dragontail_face'
+        vidObj = openDragontailCamera('20426638', 'F7_Mono8_1280x1024_Mode0', 4);
+        vidObj.ROIPosition = [384 494 432 480];
+    case 'dragontail_optopickoff'
+        vidObj = openDragontailCamera('20426640', 'F7_Mono8_640x512_Mode1', 4.27);
     otherwise
         
         vidObj = videoinput('winvideo', 1, 'Y800_640x480');
@@ -104,6 +121,55 @@ switch lower([rigName '_' videoID])
         
         vidObj.FramesPerTrigger = Inf;
         vidObj.LoggingMode = 'disk';
-        
+
 end
+
+
+function vidObj = openDragontailCamera(serial, format, shutterMs)
+% Opens the pointgrey camera with this serial number. MATLAB's device
+% numbers follow the order the cameras were plugged in, so the camera is
+% found by serial number instead.
+info = imaqhwinfo('pointgrey');
+vidObj = [];
+for id = cell2mat(info.DeviceIDs)
+    % A camera open in another mmmGUI can refuse a second videoinput; skip it.
+    try
+        v = videoinput('pointgrey', id, format);
+    catch
+        continue
+    end
+    try
+        sn = get(getselectedsource(v), 'SerialNumber');
+    catch
+        delete(v);
+        continue
+    end
+    if isnumeric(sn)
+        sn = num2str(sn);
+    end
+    if strcmp(strtrim(sn), serial)
+        vidObj = v;
+        break
+    end
+    delete(v);
+end
+if isempty(vidObj)
+    error('openVideoObject:cameraNotFound', ...
+        'No pointgrey camera with serial number %s. Check its USB cable, then open the camera again.', serial);
+end
+
+src = getselectedsource(vidObj);
+src.ShutterMode = 'Manual';
+src.Shutter = shutterMs;
+src.GainMode = 'Manual';
+src.Gain = 12;
+src.FrameRateMode = 'Manual';
+src.FrameRate = 70;
+
+% One frame per rising edge of CameraTrigger1 on the camera's Line0, as
+% pyRigbox and spatialCalibGUI set it.
+triggerconfig(vidObj, 'hardware', 'risingEdge', 'externalTriggerMode14-Source0');
+vidObj.FramesPerTrigger = 1;
+vidObj.TriggerRepeat = Inf;
+vidObj.LoggingMode = 'disk';
 
