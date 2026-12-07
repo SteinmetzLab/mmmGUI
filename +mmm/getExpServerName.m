@@ -12,7 +12,11 @@ switch lower(rigName)
         
     case 'zcamp3'
         s = 'zcamp3';
-        
+
+    case 'dragontail'
+        % Timeline (tl.mpepListenerWithWS) runs on dragontail itself.
+        s = '127.0.0.1';
+
     otherwise
         error('getExpServerName:noExpServerDefined',...
             'You must set the expServerName in the function getExpServerName for your rig');
